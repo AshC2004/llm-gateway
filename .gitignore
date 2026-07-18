@@ -1,0 +1,29 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Test and coverage artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+
+# Local dev database and logs
+*.db
+*.sqlite
+*.sqlite3
+gateway.db
+
+# Environment variables
+.env
+.env.local
+
+# macOS
+.DS_Store
