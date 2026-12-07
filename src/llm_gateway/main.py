@@ -35,6 +35,8 @@ def create_app(
     """
     resolved_providers = providers if providers is not None else {}
     owns_providers = providers is None and service is None
+    owns_connection = service is None or repository is None
+    connection = None
 
     if service is None or repository is None:
         settings = Settings.from_env()
@@ -56,11 +58,15 @@ def create_app(
         repository = repository or built_repository
         resolved_providers = resolved_providers or built_providers
 
+    owned_connection = connection if owns_connection else None
+
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         yield
         for provider in resolved_providers.values():
             await provider.aclose()
+        if owned_connection is not None:
+            owned_connection.close()
 
     app = FastAPI(
         title="llm-gateway",

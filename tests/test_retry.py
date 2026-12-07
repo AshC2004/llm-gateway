@@ -75,7 +75,7 @@ async def test_permanent_error_is_not_retried() -> None:
 
 
 @pytest.mark.asyncio
-async def test_backoff_delays_double_each_attempt() -> None:
+async def test_backoff_delays_double_with_jitter_bounds() -> None:
     delays: list[float] = []
 
     async def recording_sleep(delay: float) -> None:
@@ -87,4 +87,6 @@ async def test_backoff_delays_double_each_attempt() -> None:
     with pytest.raises(TransientProviderError):
         await with_retry(operation, max_retries=3, base_delay_seconds=0.1, sleep=recording_sleep)
 
-    assert delays == [0.1, 0.2, 0.4]
+    assert len(delays) == 3
+    for delay, base in zip(delays, [0.1, 0.2, 0.4]):
+        assert base * 0.5 <= delay <= base * 1.5

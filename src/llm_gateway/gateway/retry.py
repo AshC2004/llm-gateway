@@ -6,6 +6,7 @@ caller can move on to a fallback provider without wasting time.
 
 from __future__ import annotations
 
+import random
 from collections.abc import Awaitable, Callable
 from typing import TypeVar
 
@@ -24,7 +25,8 @@ async def with_retry(
 ) -> T:
     """Run `operation`, retrying on TransientProviderError with backoff.
 
-    The delay before attempt N (0 indexed) is `base_delay_seconds * 2**N`.
+    The delay before attempt N (0 indexed) is `base_delay_seconds * 2**N`
+    with jitter in [0.5x, 1.5x] to avoid synchronized retry storms.
     After `max_retries` retries have been exhausted, the last exception is
     re-raised to the caller.
     """
@@ -35,6 +37,6 @@ async def with_retry(
         except TransientProviderError:
             if attempt >= max_retries:
                 raise
-            delay = base_delay_seconds * (2**attempt)
+            delay = base_delay_seconds * (2**attempt) * random.uniform(0.5, 1.5)
             await sleep(delay)
             attempt += 1

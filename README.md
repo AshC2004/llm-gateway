@@ -182,12 +182,14 @@ uv run llm-gateway spend --hours 24
 ## Retries and fallback
 
 Configured per deployment through `GatewayService(max_retries=..., base_delay_seconds=...)`.
-The delay before retry N is `base_delay_seconds * 2**N`, so the default
-(`base_delay_seconds=0.5`, `max_retries=3`) waits 0.5s, 1s, then 2s before giving up
-on a provider and moving to the next one in the routing order. Only
-`TransientProviderError` (429, 5xx, timeouts) triggers a retry; `PermanentProviderError`
-(other 4xx, unparseable responses) fails over to the next provider immediately since
-retrying it would never succeed.
+The delay before retry N is `base_delay_seconds * 2**N` with random jitter in
+[0.5x, 1.5x], so the default (`base_delay_seconds=0.5`, `max_retries=3`) waits
+roughly 0.5s, 1s, then 2s before giving up on a provider and moving to the next
+one in the routing order. Only `TransientProviderError` (429, 5xx, any transport
+error) triggers a retry; `PermanentProviderError` (other 4xx, unparseable
+responses) fails over to the next provider immediately since retrying it would
+never succeed. Fallback only helps when the route lists more than one provider —
+single-provider routes 502 after their retries are exhausted.
 
 ## Testing without API keys
 
