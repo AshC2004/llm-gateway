@@ -51,9 +51,9 @@ class OpenAICompatibleProvider(ProviderClient):
                 json=payload,
                 headers={"Authorization": f"Bearer {self._api_key}"},
             )
-        except (httpx.TimeoutException, httpx.ConnectError) as exc:
+        except httpx.TransportError as exc:
             raise TransientProviderError(
-                f"{self.name} request failed to connect: {exc}"
+                f"{self.name} request failed: {type(exc).__name__}: {exc}"
             ) from exc
 
         if response.status_code in _RETRYABLE_STATUS_CODES:
@@ -71,7 +71,7 @@ class OpenAICompatibleProvider(ProviderClient):
             choice = body["choices"][0]
             content = choice["message"]["content"]
             finish_reason = choice.get("finish_reason", "stop")
-            usage = body.get("usage", {})
+            usage = body.get("usage") or {}
             prompt_tokens = int(usage.get("prompt_tokens", 0))
             completion_tokens = int(usage.get("completion_tokens", 0))
             model = body.get("model", request.model)
