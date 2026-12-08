@@ -1,5 +1,7 @@
 # llm-gateway
 
+[![tests](https://github.com/AshC2004/llm-gateway/actions/workflows/tests.yml/badge.svg)](https://github.com/AshC2004/llm-gateway/actions/workflows/tests.yml)
+
 A lightweight LLM request gateway. It exposes one unified `POST /v1/chat/completions`
 endpoint, routes each request to a backend provider (OpenAI, Groq, or any other
 OpenAI compatible API), retries transient failures with exponential backoff, falls
